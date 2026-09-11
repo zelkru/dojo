@@ -15,5 +15,6 @@ My university projects.
 | [`rx`](rx/) | clinic scheduling with pdf reports | spring boot, mysql |
 | [`lnch`](lnch/) | school lunchroom billing and attendance | php mvc, mysql |
 | [`rbac`](rbac/) | online store with route permissions stored in the database | spring boot, thymeleaf, mysql |
+| [`bkd`](bkd/) | multi-tenant appointment booking | nestjs, next.js, postgres |
 
 Each folder has its own README.
