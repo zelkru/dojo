@@ -1,0 +1,46 @@
+# Solo para correr con Docker. En XAMPP no se usa: basta con copiar la carpeta a
+# htdocs e importar lifty_bd.sql.
+#
+#   docker compose up -d     ->  http://localhost:8090/lifty
+#   docker compose down -v   ->  borra la base para volver a cargar lifty_bd.sql
+name: lifty
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM php:apache
+        RUN apt-get update && apt-get install -y libonig-dev && rm -rf /var/lib/apt/lists/*
+        RUN docker-php-ext-install mysqli mbstring
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8090}:80"
+    volumes:
+      - .:/var/www/html/lifty
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASS: ""
+      DB_NAME: lifty_bd
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:latest
+    # Las fechas de los pedidos se guardan con la hora de Costa Rica
+    command: --default-time-zone=-06:00
+    # Base local sin contraseña, igual que XAMPP. No se publica ningún puerto.
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+    volumes:
+      - datos:/var/lib/mysql
+      - ./lifty_bd.sql:/docker-entrypoint-initdb.d/lifty_bd.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 3s
+      retries: 40
+
+volumes:
+  datos:

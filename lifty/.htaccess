@@ -1,0 +1,5 @@
+# En Apache (XAMPP o Docker) no se pueden descargar la configuración ni la base de datos
+<FilesMatch "^(\.env.*|\.gitignore|.*\.sql|.*\.yml|README\.md)$">
+    Require all denied
+</FilesMatch>
+Options -Indexes
