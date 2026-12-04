@@ -1,0 +1,32 @@
+/* Colores propios sobre la plantilla base */
+:root {
+  --brand-forest-dark: #0f172a;
+  --brand-forest-medium: #1e293b;
+  --brand-forest-light: #334155;
+  --brand-lime: #38bdf8;
+  --brand-lime-hover: #0284c7;
+  --brand-lime-translucent: rgba(56, 189, 248, 0.15);
+  --text-sidebar-muted: #94a3b8;
+}
+
+.sidebar-menu-link.active {
+  background-color: var(--brand-lime-translucent);
+}
+
+.login-input.login-input-invalid {
+  background-color: var(--sys-red-bg);
+}
+
+.login-input-group:has(.login-input-invalid) i.input-icon {
+  color: var(--sys-red);
+}
+
+.login-error-message::before {
+  content: "332";
+  font-family: "bootstrap-icons";
+  margin-right: 0.35rem;
+}
+
+.swal2-confirm.swal2-styled {
+  background-color: var(--brand-forest-medium);
+}
