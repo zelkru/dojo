@@ -1,0 +1,35 @@
+services:
+  db:
+    image: mysql:latest
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: bnpl
+      TZ: America/Costa_Rica
+    ports:
+      - "3313:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./script.sql:/docker-entrypoint-initdb.d/script.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-pbnpl"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_PASS: bnpl
+    ports:
+      - "8083:80"
+    volumes:
+      - .:/var/www/html
+
+volumes:
+  db_data:
