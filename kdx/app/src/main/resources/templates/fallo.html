@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: cabeza('Aviso')}"></head>
+<body>
+<main class="centrado">
+  <div class="tarjeta">
+    <i class="material-icons">gpp_maybe</i>
+    <h1 class="h3 mt-3">No se pudo completar</h1>
+    <p class="suave" th:text="${mensaje}"></p>
+    <a class="btn btn-primary mt-2" th:href="@{/}"><i class="material-icons">home</i>Volver al inicio</a>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: cabeza('Productos')}"></head>
+<body>
+<nav th:replace="~{base :: menu}"></nav>
+<main class="contenido">
+<header class="encabezado">
+  <div><h1>Productos</h1><p>Existencias, costos y precios. El kardex muestra cada entrada y salida.</p></div>
+  <div class="acciones"><label class="buscador m-0"><i class="material-icons">search</i><input class="form-control" type="search" data-filtra="t" placeholder="Buscar producto, código o categoría" aria-label="Buscar producto, código o categoría"></label></div>
+</header>
+<div th:replace="~{base :: mensajes}"></div>
+<section class="tarjeta destacada" th:if="${edicion != null and usuario.rol != 'VENDEDOR'}" id="edicion">
+  <div class="d-flex justify-content-between align-items-start"><h2><i class="material-icons">edit</i><span th:text="'Editar producto ' + ${edicion.CODIGO}"></span></h2><a class="fila-accion" th:href="@{/productos}" title="Cerrar" aria-label="Cerrar"><i class="material-icons">close</i></a></div>
+  <form th:action="@{/productos/editar}" method="post" class="row g-3">
+  <input type="hidden" name="producto" th:value="${edicion.ID_PRODUCTO}">
+  <div class="col-md-4"><label class="form-label">Nombre</label><input class="form-control" name="nombre" maxlength="120" th:value="${edicion.NOMBRE}" required></div>
+  <div class="col-md-3"><label class="form-label">Categoría</label><select class="form-select" name="categoria"><option th:each="c : ${categorias}" th:if="${c.ESTADO == 'A' or c.ID_CATEGORIA == edicion.ID_CATEGORIA}" th:value="${c.ID_CATEGORIA}" th:text="${c.NOMBRE}" th:selected="${c.ID_CATEGORIA == edicion.ID_CATEGORIA}"></option></select></div>
+  <div class="col-md-2"><label class="form-label">Stock mínimo</label><input class="form-control" type="number" min="0" name="minimo" th:value="${edicion.STOCK_MINIMO}" required></div>
+  <div class="col-md-3"><label class="form-label">Estado</label><select class="form-select" name="estado"><option value="A" th:selected="${edicion.ESTADO == 'A'}">Activo</option><option value="I" th:selected="${edicion.ESTADO == 'I'}">Inactivo</option></select></div>
+  <div class="col-12"><button class="btn btn-primary"><i class="material-icons">save</i>Guardar cambios</button></div>
+  </form>
+</section>
+<div th:if="${usuario.rol != 'VENDEDOR'}">
+<details class="tarjeta panel">
+  <summary><i class="material-icons">add_box</i>Nuevo producto</summary>
+  <form th:action="@{/productos/nuevo}" method="post" class="row g-3">
+  <div class="col-md-3"><label class="form-label">Categoría</label><select class="form-select" name="categoria"><option th:each="c : ${categorias}" th:if="${c.ESTADO == 'A'}" th:value="${c.ID_CATEGORIA}" th:text="${c.NOMBRE}"></option></select></div>
+  <div class="col-md-2"><label class="form-label">Código</label><input class="form-control" name="codigo" maxlength="30" required></div>
+  <div class="col-md-3"><label class="form-label">Nombre</label><input class="form-control" name="nombre" maxlength="120" required></div>
+  <div class="col-md-2"><label class="form-label">Precio</label><input class="form-control" type="number" step="0.01" min="0" name="precio" required></div>
+  <div class="col-md-2"><label class="form-label">Stock mínimo</label><input class="form-control" type="number" min="0" name="minimo" value="0"></div>
+  <div class="col-12"><button class="btn btn-primary"><i class="material-icons">add</i>Crear producto</button></div>
+  </form>
+</details>
+<details class="tarjeta panel" th:if="${usuario.rol == 'ADMIN'}">
+  <summary><i class="material-icons">sell</i>Cambiar precio</summary>
+  <form th:action="@{/productos/precio}" method="post" class="row g-3">
+  <div class="col-md-6"><label class="form-label">Producto</label><select class="form-select" name="producto"><option th:each="p : ${productos}" th:value="${p.ID_PRODUCTO}" th:text="${p.NOMBRE}"></option></select></div>
+  <div class="col-md-3"><label class="form-label">Nuevo precio</label><input class="form-control" type="number" step="0.01" min="0" name="precio" required></div>
+  <div class="col-md-3 d-flex align-items-end"><button class="btn btn-primary w-100"><i class="material-icons">sell</i>Cambiar</button></div>
+  </form>
+</details>
+<details class="tarjeta panel">
+  <summary><i class="material-icons">tune</i>Ajuste de inventario</summary>
+  <form th:action="@{/inventario/ajuste}" method="post" class="row g-3">
+  <div class="col-md-4"><label class="form-label">Producto</label><select class="form-select" name="producto"><option th:each="p : ${productos}" th:value="${p.ID_PRODUCTO}" th:text="${p.NOMBRE}"></option></select></div>
+  <div class="col-md-2"><label class="form-label">Cantidad (+/-)</label><input class="form-control" type="number" name="cantidad" required></div>
+  <div class="col-md-4"><label class="form-label">Observación</label><input class="form-control" name="observacion" maxlength="250" required></div>
+  <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100"><i class="material-icons">tune</i>Ajustar</button></div>
+  </form>
+</details>
+</div>
+<div class="tabla"><div class="table-responsive"><table class="table table-hover align-middle" id="t">
+<thead><tr><th>Producto</th><th>Categoría</th><th class="num">Costo prom.</th><th class="num">Precio</th><th class="num">Existencia</th><th class="num">Mínimo</th><th>Estado</th><th></th></tr></thead>
+<tbody>
+<tr th:each="p : ${productos}">
+<td><div class="fw-semibold" th:text="${p.NOMBRE}"></div><small class="suave" th:text="${p.CODIGO}"></small></td><td th:text="${p.CATEGORIA}"></td><td class="num" th:text="'₡ ' + ${#numbers.formatDecimal(p.COSTO_PROMEDIO, 1, 'COMMA', 2, 'POINT')}"></td><td class="num fw-semibold" th:text="'₡ ' + ${#numbers.formatDecimal(p.PRECIO_VENTA, 1, 'COMMA', 2, 'POINT')}"></td><td class="num"><span class="chip" th:classappend="${p.EXISTENCIA <= p.STOCK_MINIMO} ? 'aviso' : 'ok'" th:text="${p.EXISTENCIA}"></span></td><td class="num" th:text="${p.STOCK_MINIMO}"></td><td><th:block th:replace="~{base :: estado(${p.ESTADO})}"></th:block></td><td class="num"><a class="fila-accion" th:href="@{/productos/{id}/kardex(id=${p.ID_PRODUCTO})}" title="Kardex" aria-label="Kardex"><i class="material-icons">history</i></a><a class="fila-accion" th:if="${usuario.rol != 'VENDEDOR'}" th:href="@{/productos(editar=${p.ID_PRODUCTO})}" title="Editar" aria-label="Editar"><i class="material-icons">edit</i></a></td>
+</tr>
+<tr th:if="${#lists.isEmpty(productos)}"><td colspan="8" class="vacio"><i class="material-icons">inbox</i>Sin registros.</td></tr>
+</tbody></table></div></div>
+<div th:if="${usuario.rol != 'VENDEDOR'}">
+<section class="tarjeta destacada" th:if="${edicionCategoria != null}" id="edicion">
+  <div class="d-flex justify-content-between align-items-start"><h2><i class="material-icons">edit</i>Editar categoría</h2><a class="fila-accion" th:href="@{/productos}" title="Cerrar" aria-label="Cerrar"><i class="material-icons">close</i></a></div>
+  <form th:action="@{/categorias/editar}" method="post" class="row g-3">
+  <input type="hidden" name="categoria" th:value="${edicionCategoria.ID_CATEGORIA}">
+  <div class="col-md-7"><label class="form-label">Nombre</label><input class="form-control" name="nombre" maxlength="80" th:value="${edicionCategoria.NOMBRE}" required></div>
+  <div class="col-md-3"><label class="form-label">Estado</label><select class="form-select" name="estado"><option value="A" th:selected="${edicionCategoria.ESTADO == 'A'}">Activo</option><option value="I" th:selected="${edicionCategoria.ESTADO == 'I'}">Inactivo</option></select></div>
+  <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100"><i class="material-icons">save</i>Guardar</button></div>
+  </form>
+</section>
+<details class="tarjeta panel" th:open="${edicionCategoria != null}">
+  <summary><i class="material-icons">category</i>Categorías</summary>
+  <form th:action="@{/categorias/nueva}" method="post" class="row g-3 mb-3">
+    <div class="col-md-9"><input class="form-control" name="nombre" maxlength="80" placeholder="Nombre de la nueva categoría" required></div>
+    <div class="col-md-3"><button class="btn btn-primary w-100"><i class="material-icons">add</i>Crear</button></div>
+  </form>
+  <table class="table align-middle"><thead><tr><th>Nombre</th><th>Estado</th><th></th></tr></thead>
+  <tbody><tr th:each="c : ${categorias}"><td th:text="${c.NOMBRE}"></td><td><th:block th:replace="~{base :: estado(${c.ESTADO})}"></th:block></td><td class="num"><a class="fila-accion" th:href="@{/productos(categoria=${c.ID_CATEGORIA})}" title="Editar" aria-label="Editar"><i class="material-icons">edit</i></a></td></tr></tbody></table>
+</details>
+</div>
+</main>
+</body>
+</html>

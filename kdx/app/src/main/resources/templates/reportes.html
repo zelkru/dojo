@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: cabeza('Reportes')}"></head>
+<body>
+<nav th:replace="~{base :: menu}"></nav>
+<main class="contenido">
+<header class="encabezado">
+  <div><h1>Reportes</h1><p>Ventas por período, productos más vendidos y cuentas por cobrar vencidas.</p></div>
+</header>
+<div th:replace="~{base :: mensajes}"></div>
+<section class="tarjeta">
+<form th:action="@{/reportes}" method="get" class="row g-3">
+  <div class="col-md-3"><label class="form-label">Desde</label><input class="form-control" type="date" name="desde" th:value="${desde}"></div>
+  <div class="col-md-3"><label class="form-label">Hasta</label><input class="form-control" type="date" name="hasta" th:value="${hasta}"></div>
+  <div class="col-md-3"><label class="form-label">Corte de cuentas vencidas</label><input class="form-control" type="date" name="corte" th:value="${corte}"></div>
+  <div class="col-md-3 d-flex align-items-end"><button class="btn btn-primary w-100"><i class="material-icons">search</i>Consultar</button></div>
+</form>
+</section>
+<h2 class="h5 mt-4 mb-3"><i class="material-icons">trending_up</i> Ventas por período</h2>
+<div class="tabla"><div class="table-responsive"><table class="table table-hover align-middle" id="v">
+<thead><tr><th>Fecha</th><th class="num">Facturas</th><th class="num">Subtotal</th><th class="num">Descuento</th><th class="num">Impuesto</th><th class="num">Total</th></tr></thead>
+<tbody>
+<tr th:each="v : ${ventas}">
+<td class="text-nowrap" th:text="${#dates.format(v.FECHA, 'dd/MM/yyyy')}"></td><td class="num" th:text="${v.FACTURAS}"></td><td class="num" th:text="'₡ ' + ${#numbers.formatDecimal(v.SUBTOTAL, 1, 'COMMA', 2, 'POINT')}"></td><td class="num" th:text="'₡ ' + ${#numbers.formatDecimal(v.DESCUENTO, 1, 'COMMA', 2, 'POINT')}"></td><td class="num" th:text="'₡ ' + ${#numbers.formatDecimal(v.IMPUESTO, 1, 'COMMA', 2, 'POINT')}"></td><td class="num fw-semibold" th:text="'₡ ' + ${#numbers.formatDecimal(v.TOTAL, 1, 'COMMA', 2, 'POINT')}"></td>
+</tr>
+<tr th:if="${#lists.isEmpty(ventas)}"><td colspan="6" class="vacio"><i class="material-icons">inbox</i>No hubo ventas en esas fechas.</td></tr>
+</tbody></table></div></div>
+<h2 class="h5 mt-4 mb-3"><i class="material-icons">emoji_events</i> Productos más vendidos</h2>
+<div class="tabla"><div class="table-responsive"><table class="table table-hover align-middle" id="m">
+<thead><tr><th>Código</th><th>Producto</th><th class="num">Unidades</th><th class="num">Monto</th></tr></thead>
+<tbody>
+<tr th:each="p : ${masVendidos}">
+<td th:text="${p.CODIGO}"></td><td th:text="${p.NOMBRE}"></td><td class="num" th:text="${p.UNIDADES}"></td><td class="num" th:text="'₡ ' + ${#numbers.formatDecimal(p.MONTO, 1, 'COMMA', 2, 'POINT')}"></td>
+</tr>
+<tr th:if="${#lists.isEmpty(masVendidos)}"><td colspan="4" class="vacio"><i class="material-icons">inbox</i>Sin ventas en esas fechas.</td></tr>
+</tbody></table></div></div>
+<h2 class="h5 mt-4 mb-3"><i class="material-icons">event_busy</i> Cuentas por cobrar vencidas</h2>
+<div class="tabla"><div class="table-responsive"><table class="table table-hover align-middle" id="c">
+<thead><tr><th class="num">Factura</th><th>Cliente</th><th>Vencimiento</th><th class="num">Total</th><th class="num">Pagado</th><th class="num">Saldo</th><th class="num">Atraso</th></tr></thead>
+<tbody>
+<tr th:each="c : ${vencidas}">
+<td class="num" th:text="${c.NUMERO_FACTURA}"></td><td th:text="${c.CLIENTE}"></td><td class="text-nowrap" th:text="${#dates.format(c.FECHA_VENCIMIENTO, 'dd/MM/yyyy')}"></td><td class="num" th:text="'₡ ' + ${#numbers.formatDecimal(c.TOTAL, 1, 'COMMA', 2, 'POINT')}"></td><td class="num" th:text="'₡ ' + ${#numbers.formatDecimal(c.PAGADO, 1, 'COMMA', 2, 'POINT')}"></td><td class="num fw-semibold" th:text="'₡ ' + ${#numbers.formatDecimal(c.SALDO, 1, 'COMMA', 2, 'POINT')}"></td><td class="num"><span class="chip mal" th:text="${c.DIAS_VENCIDA} + ' días'"></span></td>
+</tr>
+<tr th:if="${#lists.isEmpty(vencidas)}"><td colspan="7" class="vacio"><i class="material-icons">task_alt</i>No hay cuentas vencidas a esa fecha.</td></tr>
+</tbody></table></div></div>
+</main>
+</body>
+</html>

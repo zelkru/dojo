@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: cabeza('Facturas')}"></head>
+<body>
+<nav th:replace="~{base :: menu}"></nav>
+<main class="contenido">
+<header class="encabezado">
+  <div><h1>Facturas</h1><p>Abra una factura para ver su detalle, abonar o anularla.</p></div>
+  <div class="acciones"><label class="buscador m-0"><i class="material-icons">search</i><input class="form-control" type="search" data-filtra="t" placeholder="Buscar cliente, número o estado" aria-label="Buscar cliente, número o estado"></label><a class="btn btn-primary" th:if="${usuario.rol != 'BODEGUERO'}" th:href="@{/facturas/nueva}"><i class="material-icons">add</i>Nueva factura</a></div>
+</header>
+<div th:replace="~{base :: mensajes}"></div>
+<div class="tabla"><div class="table-responsive"><table class="table table-hover align-middle" id="t">
+<thead><tr><th>Número</th><th>Fecha</th><th>Cliente</th><th class="num">Plazo</th><th class="num">Total</th><th class="num">Saldo</th><th>Estado</th><th></th></tr></thead>
+<tbody>
+<tr th:each="f : ${facturas}">
+<td><a class="fw-semibold" th:href="@{/facturas/{id}(id=${f.ID_FACTURA})}" th:text="${f.NUMERO_FACTURA}"></a></td><td class="text-nowrap" th:text="${#dates.format(f.FECHA_EMISION, 'dd/MM/yyyy HH:mm')}"></td><td th:text="${f.CLIENTE}"></td><td class="num" th:text="${f.DIAS_CREDITO == 0 ? 'Contado' : f.DIAS_CREDITO + ' días'}"></td><td class="num" th:text="'₡ ' + ${#numbers.formatDecimal(f.TOTAL, 1, 'COMMA', 2, 'POINT')}"></td><td class="num" th:text="'₡ ' + ${#numbers.formatDecimal(f.SALDO, 1, 'COMMA', 2, 'POINT')}"></td><td><span th:replace="~{base :: pago(${f.ESTADO_PAGO})}"></span></td><td><a class="fila-accion" th:href="@{/facturas/{id}(id=${f.ID_FACTURA})}" aria-label="Ver factura"><i class="material-icons">chevron_right</i></a></td>
+</tr>
+<tr th:if="${#lists.isEmpty(facturas)}"><td colspan="8" class="vacio"><i class="material-icons">inbox</i>Sin registros.</td></tr>
+</tbody></table></div></div>
+</main>
+</body>
+</html>

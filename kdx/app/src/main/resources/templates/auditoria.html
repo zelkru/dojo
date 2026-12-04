@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: cabeza('Auditoría')}"></head>
+<body>
+<nav th:replace="~{base :: menu}"></nav>
+<main class="contenido">
+<header class="encabezado">
+  <div><h1>Auditoría</h1><p>Cambios de precio y anulaciones registrados automáticamente por la base de datos.</p></div>
+  <div class="acciones"><label class="buscador m-0"><i class="material-icons">search</i><input class="form-control" type="search" data-filtra="t" placeholder="Buscar en la bitácora" aria-label="Buscar en la bitácora"></label></div>
+</header>
+<div th:replace="~{base :: mensajes}"></div>
+<div class="tabla"><div class="table-responsive"><table class="table table-hover align-middle" id="t">
+<thead><tr><th>Fecha</th><th>Tabla</th><th>Registro</th><th>Antes</th><th>Después</th><th>Cuenta</th></tr></thead>
+<tbody>
+<tr th:each="a : ${registros}">
+<td class="text-nowrap" th:text="${#dates.format(a.FECHA, 'dd/MM/yyyy HH:mm:ss')}"></td><td><span class="chip" th:text="${a.TABLA}"></span></td><td th:text="${a.ID_REGISTRO}"></td><td class="suave" th:text="${a.VALOR_ANTERIOR}"></td><td th:text="${a.VALOR_NUEVO}"></td><td th:text="${a.USUARIO_BD}"></td>
+</tr>
+<tr th:if="${#lists.isEmpty(registros)}"><td colspan="6" class="vacio"><i class="material-icons">inbox</i>Sin registros.</td></tr>
+</tbody></table></div></div>
+</main>
+</body>
+</html>

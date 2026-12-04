@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: cabeza('Clientes')}"></head>
+<body>
+<nav th:replace="~{base :: menu}"></nav>
+<main class="contenido">
+<header class="encabezado">
+  <div><h1>Clientes</h1><p>Límites de crédito, saldos pendientes y crédito disponible.</p></div>
+  <div class="acciones"><label class="buscador m-0"><i class="material-icons">search</i><input class="form-control" type="search" data-filtra="t" placeholder="Buscar cliente o identificación" aria-label="Buscar cliente o identificación"></label></div>
+</header>
+<div th:replace="~{base :: mensajes}"></div>
+<section class="tarjeta destacada" th:if="${edicion != null and usuario.rol != 'BODEGUERO'}" id="edicion">
+  <div class="d-flex justify-content-between align-items-start"><h2><i class="material-icons">edit</i><span th:text="'Editar cliente ' + ${edicion.IDENTIFICACION}"></span></h2><a class="fila-accion" th:href="@{/clientes}" title="Cerrar" aria-label="Cerrar"><i class="material-icons">close</i></a></div>
+  <form th:action="@{/clientes/editar}" method="post" class="row g-3">
+  <input type="hidden" name="cliente" th:value="${edicion.ID_CLIENTE}">
+  <div class="col-md-3"><label class="form-label">Nombre</label><input class="form-control" name="nombre" maxlength="120" th:value="${edicion.NOMBRE}" required></div>
+  <div class="col-md-3"><label class="form-label">Correo</label><input class="form-control" type="email" name="correo" maxlength="120" th:value="${edicion.CORREO}"></div>
+  <div class="col-md-2"><label class="form-label">Teléfono</label><input class="form-control" name="telefono" maxlength="20" th:value="${edicion.TELEFONO}"></div>
+  <div class="col-md-2"><label class="form-label">Límite de crédito</label><input class="form-control" type="number" step="0.01" min="0" name="limite" th:value="${edicion.LIMITE_CREDITO}" th:readonly="${usuario.rol != 'ADMIN'}" required></div>
+  <div class="col-md-2"><label class="form-label">Estado</label><select class="form-select" name="estado"><option value="A" th:selected="${edicion.ESTADO == 'A'}">Activo</option><option value="I" th:selected="${edicion.ESTADO == 'I'}">Inactivo</option></select></div>
+  <div class="col-12"><button class="btn btn-primary"><i class="material-icons">save</i>Guardar cambios</button></div>
+  </form>
+</section>
+<details class="tarjeta panel" th:if="${usuario.rol != 'BODEGUERO'}">
+  <summary><i class="material-icons">person_add</i>Nuevo cliente</summary>
+  <form th:action="@{/clientes/nuevo}" method="post" class="row g-3">
+  <div class="col-md-2"><label class="form-label">Identificación</label><input class="form-control" name="identificacion" maxlength="20" required></div>
+  <div class="col-md-3"><label class="form-label">Nombre</label><input class="form-control" name="nombre" maxlength="120" required></div>
+  <div class="col-md-3"><label class="form-label">Correo</label><input class="form-control" type="email" name="correo" maxlength="120"></div>
+  <div class="col-md-2"><label class="form-label">Teléfono</label><input class="form-control" name="telefono" maxlength="20"></div>
+  <div class="col-md-2" th:if="${usuario.rol == 'ADMIN'}"><label class="form-label">Límite de crédito</label><input class="form-control" type="number" step="0.01" min="0" name="limite"></div>
+  <div class="col-12"><button class="btn btn-primary"><i class="material-icons">person_add</i>Registrar cliente</button></div>
+  </form>
+</details>
+<div class="tabla"><div class="table-responsive"><table class="table table-hover align-middle" id="t">
+<thead><tr><th>Cliente</th><th>Teléfono</th><th class="num">Límite</th><th class="num">Saldo</th><th class="num">Disponible</th><th>Estado</th><th></th></tr></thead>
+<tbody>
+<tr th:each="c : ${clientes}">
+<td><div class="fw-semibold" th:text="${c.NOMBRE}"></div><small class="suave" th:text="${c.IDENTIFICACION}"></small></td><td th:text="${c.TELEFONO}"></td><td class="num" th:text="'₡ ' + ${#numbers.formatDecimal(c.LIMITE_CREDITO, 1, 'COMMA', 2, 'POINT')}"></td><td class="num" th:text="'₡ ' + ${#numbers.formatDecimal(c.SALDO_PENDIENTE, 1, 'COMMA', 2, 'POINT')}"></td><td class="num fw-semibold" th:text="'₡ ' + ${#numbers.formatDecimal(c.CREDITO_DISPONIBLE, 1, 'COMMA', 2, 'POINT')}"></td><td><th:block th:replace="~{base :: estado(${c.ESTADO})}"></th:block></td><td class="num"><a class="fila-accion" th:if="${usuario.rol != 'BODEGUERO' and c.ID_CLIENTE != 1}" th:href="@{/clientes(editar=${c.ID_CLIENTE})}" title="Editar" aria-label="Editar"><i class="material-icons">edit</i></a></td>
+</tr>
+<tr th:if="${#lists.isEmpty(clientes)}"><td colspan="7" class="vacio"><i class="material-icons">inbox</i>Sin registros.</td></tr>
+</tbody></table></div></div>
+</main>
+</body>
+</html>

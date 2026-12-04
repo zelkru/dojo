@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: cabeza('Proveedores')}"></head>
+<body>
+<nav th:replace="~{base :: menu}"></nav>
+<main class="contenido">
+<header class="encabezado">
+  <div><h1>Proveedores</h1><p>A quiénes se les compra la mercadería.</p></div>
+  <div class="acciones"><label class="buscador m-0"><i class="material-icons">search</i><input class="form-control" type="search" data-filtra="t" placeholder="Buscar proveedor" aria-label="Buscar proveedor"></label></div>
+</header>
+<div th:replace="~{base :: mensajes}"></div>
+<section class="tarjeta destacada" th:if="${edicion != null and usuario.rol != 'VENDEDOR'}" id="edicion">
+  <div class="d-flex justify-content-between align-items-start"><h2><i class="material-icons">edit</i><span th:text="'Editar proveedor ' + ${edicion.IDENTIFICACION}"></span></h2><a class="fila-accion" th:href="@{/proveedores}" title="Cerrar" aria-label="Cerrar"><i class="material-icons">close</i></a></div>
+  <form th:action="@{/proveedores/editar}" method="post" class="row g-3">
+  <input type="hidden" name="proveedor" th:value="${edicion.ID_PROVEEDOR}">
+  <div class="col-md-3"><label class="form-label">Nombre</label><input class="form-control" name="nombre" maxlength="120" th:value="${edicion.NOMBRE}" required></div>
+  <div class="col-md-3"><label class="form-label">Correo</label><input class="form-control" type="email" name="correo" maxlength="120" th:value="${edicion.CORREO}"></div>
+  <div class="col-md-2"><label class="form-label">Teléfono</label><input class="form-control" name="telefono" maxlength="20" th:value="${edicion.TELEFONO}"></div>
+  <div class="col-md-4"><label class="form-label">Estado</label><select class="form-select" name="estado"><option value="A" th:selected="${edicion.ESTADO == 'A'}">Activo</option><option value="I" th:selected="${edicion.ESTADO == 'I'}">Inactivo</option></select></div>
+  <div class="col-12"><button class="btn btn-primary"><i class="material-icons">save</i>Guardar cambios</button></div>
+  </form>
+</section>
+<details class="tarjeta panel" th:if="${usuario.rol != 'VENDEDOR'}">
+  <summary><i class="material-icons">add_business</i>Nuevo proveedor</summary>
+  <form th:action="@{/proveedores/nuevo}" method="post" class="row g-3">
+  <div class="col-md-2"><label class="form-label">Identificación</label><input class="form-control" name="identificacion" maxlength="20" required></div>
+  <div class="col-md-3"><label class="form-label">Nombre</label><input class="form-control" name="nombre" maxlength="120" required></div>
+  <div class="col-md-3"><label class="form-label">Correo</label><input class="form-control" type="email" name="correo" maxlength="120"></div>
+  <div class="col-md-2"><label class="form-label">Teléfono</label><input class="form-control" name="telefono" maxlength="20"></div>
+  <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100"><i class="material-icons">add</i>Registrar</button></div>
+  </form>
+</details>
+<div class="tabla"><div class="table-responsive"><table class="table table-hover align-middle" id="t">
+<thead><tr><th>Proveedor</th><th>Correo</th><th>Teléfono</th><th>Estado</th><th></th></tr></thead>
+<tbody>
+<tr th:each="p : ${proveedores}">
+<td><div class="fw-semibold" th:text="${p.NOMBRE}"></div><small class="suave" th:text="${p.IDENTIFICACION}"></small></td><td th:text="${p.CORREO}"></td><td th:text="${p.TELEFONO}"></td><td><th:block th:replace="~{base :: estado(${p.ESTADO})}"></th:block></td><td class="num"><a class="fila-accion" th:if="${usuario.rol != 'VENDEDOR'}" th:href="@{/proveedores(editar=${p.ID_PROVEEDOR})}" title="Editar" aria-label="Editar"><i class="material-icons">edit</i></a></td>
+</tr>
+<tr th:if="${#lists.isEmpty(proveedores)}"><td colspan="5" class="vacio"><i class="material-icons">inbox</i>Sin registros.</td></tr>
+</tbody></table></div></div>
+</main>
+</body>
+</html>

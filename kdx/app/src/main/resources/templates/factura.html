@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: cabeza('Factura')}"></head>
+<body>
+<nav th:replace="~{base :: menu}"></nav>
+<main class="contenido">
+<header class="encabezado">
+  <div><h1 th:text="'Factura ' + ${f.NUMERO_FACTURA}"></h1><p>Detalle, pagos y acciones disponibles para su rol.</p></div>
+  <div class="acciones"><span th:replace="~{base :: pago(${f.ESTADO_PAGO})}"></span><a class="btn btn-tonal" th:href="@{/facturas}"><i class="material-icons">arrow_back</i>Facturas</a></div>
+</header>
+<div th:replace="~{base :: mensajes}"></div>
+<div class="rejilla">
+  <div class="tarjeta indicador"><span class="icono"><i class="material-icons">person</i></span><div class="suave" >Cliente</div><div class="fw-semibold" th:text="${f.CLIENTE}"></div></div>
+  <div class="tarjeta indicador"><span class="icono"><i class="material-icons">schedule</i></span><div class="suave" >Emitida</div><div class="fw-semibold" th:text="${#dates.format(f.FECHA_EMISION, 'dd/MM/yyyy HH:mm')}"></div></div>
+  <div class="tarjeta indicador"><span class="icono"><i class="material-icons">event</i></span><div class="suave" th:text="${f.DIAS_CREDITO == 0 ? 'Contado' : 'Crédito a ' + f.DIAS_CREDITO + ' días'}"></div><div class="fw-semibold" th:text="'Vence ' + ${#dates.format(f.FECHA_VENCIMIENTO, 'dd/MM/yyyy')}"></div></div>
+</div>
+<div class="tabla"><div class="table-responsive"><table class="table table-hover align-middle" id="t">
+<thead><tr><th>Código</th><th>Producto</th><th class="num">Cantidad</th><th class="num">Precio</th><th class="num">Desc. %</th><th class="num">Descuento</th><th class="num">Impuesto</th><th class="num">Total</th></tr></thead>
+<tbody>
+<tr th:each="l : ${lineas}">
+<td th:text="${l.CODIGO}"></td><td th:text="${l.PRODUCTO}"></td><td class="num" th:text="${l.CANTIDAD}"></td><td class="num" th:text="'₡ ' + ${#numbers.formatDecimal(l.PRECIO_UNITARIO, 1, 'COMMA', 2, 'POINT')}"></td><td class="num" th:text="${l.PORC_DESCUENTO}"></td><td class="num" th:text="'₡ ' + ${#numbers.formatDecimal(l.DESCUENTO, 1, 'COMMA', 2, 'POINT')}"></td><td class="num" th:text="'₡ ' + ${#numbers.formatDecimal(l.IMPUESTO, 1, 'COMMA', 2, 'POINT')}"></td><td class="num fw-semibold" th:text="'₡ ' + ${#numbers.formatDecimal(l.TOTAL_LINEA, 1, 'COMMA', 2, 'POINT')}"></td>
+</tr>
+<tr th:if="${#lists.isEmpty(lineas)}"><td colspan="8" class="vacio"><i class="material-icons">inbox</i>Sin registros.</td></tr>
+</tbody></table></div></div>
+<section class="tarjeta"><div class="totales">
+  <div><span>Subtotal</span><span th:text="'₡ ' + ${#numbers.formatDecimal(f.SUBTOTAL, 1, 'COMMA', 2, 'POINT')}"></span></div>
+  <div><span>Descuento</span><span th:text="'₡ ' + ${#numbers.formatDecimal(f.DESCUENTO, 1, 'COMMA', 2, 'POINT')}"></span></div>
+  <div><span>Impuesto</span><span th:text="'₡ ' + ${#numbers.formatDecimal(f.IMPUESTO, 1, 'COMMA', 2, 'POINT')}"></span></div>
+  <div class="total"><span>Total</span><span th:text="'₡ ' + ${#numbers.formatDecimal(f.TOTAL, 1, 'COMMA', 2, 'POINT')}"></span></div>
+  <div><span>Pagado</span><span th:text="'₡ ' + ${#numbers.formatDecimal(f.PAGADO, 1, 'COMMA', 2, 'POINT')}"></span></div>
+  <div><span>Saldo</span><span th:text="'₡ ' + ${#numbers.formatDecimal(f.SALDO, 1, 'COMMA', 2, 'POINT')}"></span></div>
+</div></section>
+<section class="tarjeta destacada" th:if="${f.SALDO > 0 and f.ESTADO == 'EMITIDA' and usuario.rol != 'BODEGUERO'}">
+  <h2><i class="material-icons">payments</i>Registrar abono</h2>
+  <form th:action="@{/facturas/{id}/abono(id=${f.ID_FACTURA})}" method="post" class="row g-3">
+  <div class="col-md-3"><label class="form-label">Monto</label><input class="form-control" type="number" step="0.01" min="0.01" name="monto" required></div>
+  <div class="col-md-3"><label class="form-label">Método</label><select class="form-select" name="metodo"><option value="EFECTIVO">Efectivo</option><option value="TARJETA">Tarjeta</option><option value="TRANSFERENCIA">Transferencia</option><option value="SINPE">SINPE Móvil</option></select></div>
+  <div class="col-md-4"><label class="form-label">Referencia</label><input class="form-control" name="referencia" maxlength="60" placeholder="Opcional"></div>
+  <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100"><i class="material-icons">check</i>Abonar</button></div>
+  </form>
+</section>
+<details class="tarjeta panel" th:if="${f.ESTADO == 'EMITIDA' and usuario.rol == 'ADMIN'}">
+  <summary><i class="material-icons">block</i>Anular factura</summary>
+  <form th:action="@{/facturas/{id}/anular(id=${f.ID_FACTURA})}" method="post" class="row g-3">
+  <div class="col-md-9"><label class="form-label">Motivo de la anulación</label><input class="form-control" name="motivo" maxlength="250" required></div>
+  <div class="col-md-3 d-flex align-items-end"><button class="btn btn-danger w-100"><i class="material-icons">block</i>Anular</button></div>
+  </form>
+</details>
+</main>
+</body>
+</html>

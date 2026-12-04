@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: cabeza('Inicio')}"></head>
+<body>
+<nav th:replace="~{base :: menu}"></nav>
+<main class="contenido">
+<header class="encabezado">
+  <div><h1 th:text="'Hola, ' + ${#strings.arraySplit(usuario.nombre, ' ')[0]}"></h1><p>Esto es lo que está pasando en la tienda. Las ventas cubren los últimos 30 días.</p></div>
+</header>
+<div th:replace="~{base :: mensajes}"></div>
+<h2 class="h5 suave mb-3">¿Qué desea hacer?</h2>
+<div class="rejilla atajos">
+  <a class="tarjeta atajo" th:if="${usuario.rol != 'BODEGUERO'}" th:href="@{/facturas/nueva}"><span class="icono"><i class="material-icons">point_of_sale</i></span><span><strong>Vender</strong><small>Emitir una factura</small></span></a>
+  <a class="tarjeta atajo" th:if="${usuario.rol != 'VENDEDOR'}" th:href="@{/compras/nueva}"><span class="icono"><i class="material-icons">add_shopping_cart</i></span><span><strong>Recibir mercadería</strong><small>Registrar una compra</small></span></a>
+  <a class="tarjeta atajo" th:if="${usuario.rol != 'BODEGUERO'}" th:href="@{/facturas}"><span class="icono"><i class="material-icons">payments</i></span><span><strong>Cobrar</strong><small>Abonar una factura pendiente</small></span></a>
+  <a class="tarjeta atajo" th:href="@{/productos}"><span class="icono"><i class="material-icons">inventory_2</i></span><span><strong>Inventario</strong><small>Precios, existencias y kardex</small></span></a>
+  <a class="tarjeta atajo" th:href="@{/reportes}"><span class="icono"><i class="material-icons">insights</i></span><span><strong>Reportes</strong><small>Ventas y cuentas vencidas</small></span></a>
+</div>
+<div class="rejilla">
+  <a class="tarjeta indicador" th:href="@{/reportes}">
+    <span class="icono" th:classappend="'ok'"><i class="material-icons">trending_up</i></span>
+    <div class="suave">Vendido en 30 días</div><div class="valor" th:text="'₡ ' + ${#numbers.formatDecimal(vendido, 1, 'COMMA', 2, 'POINT')}"></div><small class="suave" th:text="${emitidas} + ' facturas emitidas'"></small>
+  </a>
+  <a class="tarjeta indicador" th:href="@{/clientes}">
+    <span class="icono" th:classappend="''"><i class="material-icons">account_balance_wallet</i></span>
+    <div class="suave">Por cobrar</div><div class="valor" th:text="'₡ ' + ${#numbers.formatDecimal(porCobrar, 1, 'COMMA', 2, 'POINT')}"></div><small class="suave" th:text="'Saldo pendiente de clientes'"></small>
+  </a>
+  <a class="tarjeta indicador" th:href="@{/reportes}">
+    <span class="icono" th:classappend="${vencidas > 0} ? 'mal' : 'ok'"><i class="material-icons">event_busy</i></span>
+    <div class="suave">Facturas vencidas</div><div class="valor" th:text="${vencidas}"></div><small class="suave" th:text="${vencidas > 0} ? 'Requieren cobro' : 'Nada atrasado'"></small>
+  </a>
+  <a class="tarjeta indicador" th:href="@{/productos}">
+    <span class="icono" th:classappend="${#lists.isEmpty(bajoStock)} ? 'ok' : 'aviso'"><i class="material-icons">warning</i></span>
+    <div class="suave">Productos por reponer</div><div class="valor" th:text="${#lists.size(bajoStock)}"></div><small class="suave" th:text="${#lists.isEmpty(bajoStock)} ? 'Todo sobre el mínimo' : 'En o bajo el mínimo'"></small>
+  </a>
+</div>
+<div class="columnas">
+<div>
+<section class="tarjeta">
+  <h2><i class="material-icons">receipt_long</i>Últimas facturas</h2>
+  <ul class="lista">
+    <li th:each="f : ${recientes}">
+      <span class="avatar"><i class="material-icons">receipt</i></span>
+      <a class="principal text-reset" th:href="@{/facturas/{id}(id=${f.ID_FACTURA})}"><div th:text="${f.CLIENTE}"></div><small class="suave" th:text="'Factura ' + ${f.NUMERO_FACTURA} + ' · ' + ${#dates.format(f.FECHA_EMISION, 'dd/MM HH:mm')}"></small></a>
+      <div class="text-end"><div class="fw-semibold" th:text="'₡ ' + ${#numbers.formatDecimal(f.TOTAL, 1, 'COMMA', 2, 'POINT')}"></div><span th:replace="~{base :: pago(${f.ESTADO_PAGO})}"></span></div>
+    </li>
+    <li th:if="${#lists.isEmpty(recientes)}" class="suave">Todavía no hay facturas.</li>
+  </ul>
+</section>
+</div>
+<div>
+<section class="tarjeta">
+  <h2><i class="material-icons">warning</i>Productos por reponer</h2>
+  <ul class="lista">
+    <li th:each="p : ${bajoStock}">
+      <div class="principal"><div th:text="${p.NOMBRE}"></div><small class="suave" th:text="${p.CODIGO} + ' · mínimo ' + ${p.STOCK_MINIMO}"></small></div>
+      <span class="chip aviso" th:text="'Quedan ' + ${p.EXISTENCIA}"></span>
+    </li>
+    <li th:if="${#lists.isEmpty(bajoStock)}"><span class="chip ok"><i class="material-icons">check</i>Todo está sobre su mínimo</span></li>
+  </ul>
+</section>
+<section class="tarjeta">
+  <h2><i class="material-icons">emoji_events</i>Más vendidos</h2>
+  <ul class="lista">
+    <li th:each="p : ${masVendidos}">
+      <div class="principal"><div th:text="${p.NOMBRE}"></div><div class="barra"><span th:style="'width:' + ${p.UNIDADES * 100 / tope} + '%'"></span></div></div>
+      <strong th:text="${p.UNIDADES} + ' u.'"></strong>
+    </li>
+    <li th:if="${#lists.isEmpty(masVendidos)}" class="suave">Sin ventas en el período.</li>
+  </ul>
+</section>
+</div>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: cabeza('Ingreso')}"></head>
+<body>
+<main class="ingreso">
+  <section class="vitrina">
+    <div class="marca p-0"><span class="marca-icono"><i class="material-icons">memory</i></span>TechnoCR</div>
+    <h1>Su tienda de cómputo,<br>bajo control.</h1>
+    <p>Facture, controle el inventario y cobre a tiempo desde un solo lugar.</p>
+    <ul>
+      <li><i class="material-icons">point_of_sale</i>Ventas de contado y a crédito</li>
+      <li><i class="material-icons">inventory_2</i>Existencias y kardex siempre al día</li>
+      <li><i class="material-icons">verified_user</i>Permisos por rol y auditoría de cambios</li>
+    </ul>
+  </section>
+  <section class="formulario-ingreso">
+    <button type="button" class="boton-icono tema" data-accion="tema" title="Cambiar tema claro u oscuro" aria-label="Cambiar tema"><i class="material-icons">contrast</i></button>
+    <div class="caja">
+      <h2>Bienvenido</h2>
+      <p class="suave mb-4">Ingrese con su usuario para continuar.</p>
+      <div class="alert alert-danger" th:if="${param.error}"><i class="material-icons">error</i>Usuario o clave incorrectos, o no hay conexión con la base de datos.</div>
+      <div class="alert alert-success" th:if="${param.salida}"><i class="material-icons">check_circle</i>Sesión cerrada.</div>
+      <div class="suave small mb-2">Usuarios de demostración</div>
+      <div class="perfiles">
+        <button type="button" data-accion="usuario" data-valor="admin"><i class="material-icons">shield</i> Administrador</button>
+        <button type="button" data-accion="usuario" data-valor="vendedor1"><i class="material-icons">storefront</i> Ventas</button>
+        <button type="button" data-accion="usuario" data-valor="bodeguero1"><i class="material-icons">warehouse</i> Bodega</button>
+      </div>
+      <form th:action="@{/login}" method="post">
+        <div class="campo"><label class="form-label" for="u">Usuario</label><i class="material-icons">person</i>
+          <input class="form-control" id="u" name="username" autocomplete="username" required autofocus></div>
+        <div class="campo"><label class="form-label" for="p">Clave</label><i class="material-icons">lock</i>
+          <input class="form-control" id="p" name="password" type="password" autocomplete="current-password" required>
+          <button type="button" class="boton-icono ver" data-accion="ver-clave" aria-label="Mostrar clave"><i class="material-icons">visibility</i></button></div>
+        <button class="btn btn-primary w-100 py-3 mt-2">Ingresar<i class="material-icons">arrow_forward</i></button>
+      </form>
+    </div>
+  </section>
+</main>
+</body>
+</html>

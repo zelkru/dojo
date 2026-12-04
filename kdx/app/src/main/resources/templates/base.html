@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="cabeza(titulo)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${titulo} + ' | TechnoCR'">TechnoCR</title>
+  <script th:src="@{/tema.js}"></script>
+  <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/webjars/fontsource__outfit/4.5.10/latin-400.css}">
+  <link rel="stylesheet" th:href="@{/webjars/fontsource__outfit/4.5.10/latin-500.css}">
+  <link rel="stylesheet" th:href="@{/webjars/fontsource__outfit/4.5.10/latin-600.css}">
+  <link rel="stylesheet" th:href="@{/webjars/fontsource__outfit/4.5.10/latin-700.css}">
+  <link rel="stylesheet" th:href="@{/webjars/material-design-icons-iconfont/6.7.0/dist/material-design-icons.css}">
+  <link rel="stylesheet" th:href="@{/estilos.css}">
+</head>
+<body>
+<nav th:fragment="menu">
+  <div class="barra-movil">
+    <button type="button" class="boton-icono" data-accion="menu" aria-label="Menú"><i class="material-icons">menu</i></button>
+    <a class="marca" th:href="@{/}">TechnoCR</a>
+  </div>
+  <div class="lateral">
+    <a class="marca" th:href="@{/}"><span class="marca-icono"><i class="material-icons">memory</i></span>TechnoCR</a>
+    <a class="opcion" th:href="@{/}" th:classappend="${ruta == '/'} ? 'activa'"><i class="material-icons">dashboard</i>Inicio</a>
+    <div class="grupo">Ventas</div>
+    <a class="opcion" th:if="${usuario.rol != 'BODEGUERO'}" th:href="@{/facturas/nueva}" th:classappend="${ruta == '/facturas/nueva'} ? 'activa'"><i class="material-icons">point_of_sale</i>Nueva factura</a>
+    <a class="opcion" th:href="@{/facturas}" th:classappend="${ruta.startsWith('/facturas') and ruta != '/facturas/nueva'} ? 'activa'"><i class="material-icons">receipt_long</i>Facturas</a>
+    <a class="opcion" th:href="@{/clientes}" th:classappend="${ruta.startsWith('/clientes')} ? 'activa'"><i class="material-icons">group</i>Clientes</a>
+    <div class="grupo">Inventario</div>
+    <a class="opcion" th:href="@{/productos}" th:classappend="${ruta.startsWith('/productos')} ? 'activa'"><i class="material-icons">inventory_2</i>Productos</a>
+    <a class="opcion" th:if="${usuario.rol != 'VENDEDOR'}" th:href="@{/compras/nueva}" th:classappend="${ruta.startsWith('/compras')} ? 'activa'"><i class="material-icons">add_shopping_cart</i>Nueva compra</a>
+    <a class="opcion" th:href="@{/proveedores}" th:classappend="${ruta.startsWith('/proveedores')} ? 'activa'"><i class="material-icons">local_shipping</i>Proveedores</a>
+    <div class="grupo">Control</div>
+    <a class="opcion" th:href="@{/reportes}" th:classappend="${ruta == '/reportes'} ? 'activa'"><i class="material-icons">insights</i>Reportes</a>
+    <a class="opcion mb-3" th:if="${usuario.rol == 'ADMIN'}" th:href="@{/auditoria}" th:classappend="${ruta == '/auditoria'} ? 'activa'"><i class="material-icons">verified_user</i>Auditoría</a>
+    <div class="perfil">
+      <span class="avatar" th:text="${#strings.substring(usuario.nombre, 0, 1)}"></span>
+      <div class="datos"><div th:text="${usuario.nombre}" th:title="${usuario.nombre}"></div><div class="suave small" th:text="${usuario.rol == 'ADMIN' ? 'Administrador' : (usuario.rol == 'VENDEDOR' ? 'Ventas' : 'Bodega')}"></div></div>
+    </div>
+    <div class="d-flex gap-2 mt-3">
+      <button type="button" class="boton-icono" data-accion="tema" title="Cambiar tema claro u oscuro" aria-label="Cambiar tema"><i class="material-icons">contrast</i></button>
+      <form th:action="@{/logout}" method="post" class="m-0 flex-fill"><button class="btn btn-tonal w-100"><i class="material-icons">logout</i>Salir</button></form>
+    </div>
+  </div>
+</nav>
+<div th:fragment="mensajes">
+  <div class="alert alert-success" th:if="${exito}"><i class="material-icons">check_circle</i><span th:text="${exito}"></span></div>
+  <div class="alert alert-danger" th:if="${error}"><i class="material-icons">error</i><span th:text="${error}"></span></div>
+</div>
+
+<th:block th:fragment="estado(valor)">
+  <span th:if="${valor == 'A'}" class="chip ok">Activo</span>
+  <span th:if="${valor == 'I'}" class="chip">Inactivo</span>
+</th:block>
+
+<span th:fragment="pago(valor)" class="chip"
+      th:classappend="${valor == 'PAGADA'} ? 'ok' : (${valor == 'PENDIENTE'} ? 'aviso' : (${valor == 'ANULADA'} ? 'mal' : ''))"
+      th:text="${#strings.capitalize(#strings.toLowerCase(valor))}"></span>
+</body>
+</html>

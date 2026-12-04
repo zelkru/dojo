@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: cabeza('Kardex')}"></head>
+<body>
+<nav th:replace="~{base :: menu}"></nav>
+<main class="contenido">
+<header class="encabezado">
+  <div><h1 th:text="${p.NOMBRE}"></h1><p>Kardex: cada movimiento de inventario con su saldo.</p></div>
+  <div class="acciones"><span class="chip ok" th:text="'Existencia actual: ' + ${p.EXISTENCIA}"></span><a class="btn btn-tonal" th:href="@{/productos}"><i class="material-icons">arrow_back</i>Productos</a></div>
+</header>
+<div th:replace="~{base :: mensajes}"></div>
+<div class="tabla"><div class="table-responsive"><table class="table table-hover align-middle" id="t">
+<thead><tr><th>Fecha</th><th>Tipo</th><th class="num">Cantidad</th><th class="num">Saldo</th><th>Observación</th></tr></thead>
+<tbody>
+<tr th:each="m : ${movimientos}">
+<td class="text-nowrap" th:text="${#dates.format(m.FECHA, 'dd/MM/yyyy HH:mm:ss')}"></td><td><span class="chip" th:classappend="${m.CANTIDAD > 0} ? 'ok' : 'aviso'" th:text="${m.TIPO}"></span></td><td class="num" th:text="${m.CANTIDAD > 0 ? '+' + m.CANTIDAD : m.CANTIDAD}"></td><td class="num fw-semibold" th:text="${m.SALDO_CORRIDO}"></td><td th:text="${m.OBSERVACION}"></td>
+</tr>
+<tr th:if="${#lists.isEmpty(movimientos)}"><td colspan="5" class="vacio"><i class="material-icons">inbox</i>Sin registros.</td></tr>
+</tbody></table></div></div>
+</main>
+</body>
+</html>
