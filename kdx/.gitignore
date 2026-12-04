@@ -1,0 +1,20 @@
+# Build output
+target/
+*.class
+*.log
+
+# Oracle wallets and connection files never go into the repository
+Wallet*/
+wallet*/
+Wallet*.zip
+*.sso
+*.p12
+*.jks
+tnsnames.ora
+sqlnet.ora
+
+# Archives
+*.zip
+
+# Local connection settings
+.env
