@@ -1,0 +1,123 @@
+:root {
+    --marca-acento: #ffb627;
+    --bs-body-font-family: 'Outfit', system-ui, sans-serif;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+/* Logo tipográfico */
+.logo {
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: #fff;
+    text-decoration: none;
+}
+
+.logo span {
+    color: var(--marca-acento);
+}
+
+.logo:hover {
+    color: #fff;
+}
+
+/* Barra de navegación */
+.navbar .nav-link {
+    border-radius: 50rem;
+    padding-inline: 1rem !important;
+    font-weight: 500;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+/* Pie de página */
+.pie a:not(.logo) {
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+}
+
+.pie a:not(.logo):hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+/* Tabla: las celdas no se parten; los encabezados sí, para que quepan las cinco columnas */
+.table td {
+    white-space: nowrap;
+}
+
+/* Azul un poco más oscuro que el de Bootstrap */
+:root {
+    --marca-acento: #ffd166;
+    --bs-primary: #0b5ed7;
+    --bs-primary-rgb: 11, 94, 215;
+}
+
+.btn-primary {
+    --bs-btn-bg: #0b5ed7;
+    --bs-btn-border-color: #0b5ed7;
+    --bs-btn-hover-bg: #0a53be;
+    --bs-btn-hover-border-color: #0a53be;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: #0b5ed7;
+    --bs-btn-border-color: #0b5ed7;
+    --bs-btn-hover-bg: #0b5ed7;
+    --bs-btn-hover-border-color: #0b5ed7;
+}
+
+/* Contraste del navbar: enlaces y botón en blanco pleno */
+.navbar-dark {
+    --bs-navbar-color: #fff;
+    --bs-navbar-hover-color: #fff;
+    --bs-navbar-active-color: #fff;
+    --bs-navbar-toggler-border-color: rgba(255, 255, 255, 0.7);
+}
+
+/* Contenido centrado en vertical */
+main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+main > :last-child {
+    margin-bottom: 0 !important;
+}
+
+/* Formulario centrado y angosto para que no quede media tarjeta vacía */
+.tarjeta-formulario {
+    max-width: 40rem;
+}
+
+/* Monitores anchos: todo crece en proporción */
+@media (min-width: 1600px) {
+    html {
+        font-size: 118.75%;
+    }
+}
+
+/* El precio es informativo: se ve bloqueado y no se puede seleccionar */
+#PrecioCasa {
+    background-color: var(--bs-secondary-bg);
+    pointer-events: none;
+    user-select: none;
+}
+
+label[for="PrecioCasa"] {
+    pointer-events: none;
+}
